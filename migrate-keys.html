@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key Migration Helper</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f1419;
+            color: #ffffff;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #1a1f2e;
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid #343a46;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #a0a9c0;
+        }
+        input {
+            width: 100%;
+            background: #252a3a;
+            border: 2px solid #343a46;
+            color: #ffffff;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-right: 1rem;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            color: #10b981;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 API Key Migration Helper</h1>
+        <p>Enter your API keys from your .env file and migrate them to the chat app:</p>
+
+        <div class="input-group">
+            <label for="openaiKey">OpenAI API Key (starts with sk-):</label>
+            <input type="password" id="openaiKey" placeholder="sk-your-openai-api-key-here">
+        </div>
+
+        <div class="input-group">
+            <label for="anthropicKey">Anthropic API Key (starts with sk-ant-):</label>
+            <input type="password" id="anthropicKey" placeholder="sk-ant-your-anthropic-api-key-here">
+        </div>
+
+        <div class="input-group">
+            <label for="geminiKey">Google Gemini API Key:</label>
+            <input type="password" id="geminiKey" placeholder="your-google-ai-api-key-here">
+        </div>
+
+        <button onclick="migrateKeys()">🚀 Migrate Keys to Chat App</button>
+        <button onclick="openChatApp()">💬 Open Chat App</button>
+
+        <div id="result"></div>
+
+        <div class="info">
+            <h3>📋 Manual Setup Commands</h3>
+            <p>You can also copy these commands and paste them in the chat app console:</p>
+            <div id="manualCommands"></div>
+        </div>
+    </div>
+
+    <script>
+        function updateManualCommands() {
+            const openai = document.getElementById('openaiKey').value;
+            const anthropic = document.getElementById('anthropicKey').value;
+            const gemini = document.getElementById('geminiKey').value;
+
+            let commands = '';
+            if (openai) commands += `window.setApiKey('openai', '${openai}')\n`;
+            if (anthropic) commands += `window.setApiKey('anthropic', '${anthropic}')\n`;
+            if (gemini) commands += `window.setApiKey('gemini', '${gemini}')\n`;
+
+            document.getElementById('manualCommands').innerHTML = commands ?
+                `<pre><code>${commands}</code></pre>` :
+                '<em>Enter API keys above to see commands</em>';
+        }
+
+        // Update commands as user types
+        document.getElementById('openaiKey').addEventListener('input', updateManualCommands);
+        document.getElementById('anthropicKey').addEventListener('input', updateManualCommands);
+        document.getElementById('geminiKey').addEventListener('input', updateManualCommands);
+
+        function migrateKeys() {
+            const openai = document.getElementById('openaiKey').value.trim();
+            const anthropic = document.getElementById('anthropicKey').value.trim();
+            const gemini = document.getElementById('geminiKey').value.trim();
+
+            if (!openai && !anthropic && !gemini) {
+                document.getElementById('result').innerHTML =
+                    '<div style="color: #ef4444; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px;">Please enter at least one API key.</div>';
+                return;
+            }
+
+            try {
+                const keys = { openai: '', anthropic: '', gemini: '' };
+                let configured = [];
+
+                if (openai) {
+                    keys.openai = openai;
+                    configured.push('OpenAI');
+                }
+                if (anthropic) {
+                    keys.anthropic = anthropic;
+                    configured.push('Anthropic');
+                }
+                if (gemini) {
+                    keys.gemini = gemini;
+                    configured.push('Gemini');
+                }
+
+                // Store in localStorage
+                localStorage.setItem('flowai-api-keys', JSON.stringify(keys));
+
+                document.getElementById('result').innerHTML =
+                    `<div class="success">
+                        ✅ Successfully configured: ${configured.join(', ')}<br>
+                        🎉 Keys are now ready for the chat app!
+                    </div>`;
+
+                // Clear sensitive inputs
+                setTimeout(() => {
+                    document.getElementById('openaiKey').value = '';
+                    document.getElementById('anthropicKey').value = '';
+                    document.getElementById('geminiKey').value = '';
+                    updateManualCommands();
+                }, 2000);
+
+            } catch (error) {
+                document.getElementById('result').innerHTML =
+                    `<div style="color: #ef4444; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px;">
+                        ❌ Error: ${error.message}
+                    </div>`;
+            }
+        }
+
+        function openChatApp() {
+            window.open('/standalone.html', '_blank');
+        }
+
+        // Initialize
+        updateManualCommands();
+
+        // Check if keys are already stored
+        window.addEventListener('load', () => {
+            try {
+                const stored = localStorage.getItem('flowai-api-keys');
+                if (stored) {
+                    const keys = JSON.parse(stored);
+                    const configured = [];
+                    if (keys.openai) configured.push('OpenAI');
+                    if (keys.anthropic) configured.push('Anthropic');
+                    if (keys.gemini) configured.push('Gemini');
+
+                    if (configured.length > 0) {
+                        document.getElementById('result').innerHTML =
+                            `<div class="info">
+                                📋 Already configured: ${configured.join(', ')}<br>
+                                Ready to use the chat app!
+                            </div>`;
+                    }
+                }
+            } catch (error) {
+                console.log('No existing keys found');
+            }
+        });
+    </script>
+</body>
+</html>

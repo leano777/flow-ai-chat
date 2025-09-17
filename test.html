@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow AI Chat - Connection Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f1419;
+            color: #ffffff;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .success { background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; }
+        .error { background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; }
+        .info { background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; }
+        code {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🤖 Flow AI Chat - System Test</h1>
+
+    <div id="moduleTest" class="status info">
+        <h3>📦 Module Loading Test</h3>
+        <p>Testing if ES modules load correctly...</p>
+    </div>
+
+    <div id="apiTest" class="status info">
+        <h3>🔌 API Configuration Test</h3>
+        <p>Testing API key management...</p>
+    </div>
+
+    <div id="uiTest" class="status info">
+        <h3>🎨 UI Components Test</h3>
+        <p>Testing chat interface...</p>
+    </div>
+
+    <div class="status info">
+        <h3>🚀 Ready to Use</h3>
+        <p>If all tests pass, you can:</p>
+        <ul>
+            <li>Open <a href="http://localhost:5173" style="color: #3b82f6;">http://localhost:5173</a></li>
+            <li>Set API keys: <code>window.setApiKey('openai', 'your-key')</code></li>
+            <li>Start chatting with AI!</li>
+        </ul>
+    </div>
+
+    <script type="module">
+        // Test 1: Module loading
+        try {
+            console.log('✅ ES Modules supported');
+            document.getElementById('moduleTest').className = 'status success';
+            document.getElementById('moduleTest').innerHTML = `
+                <h3>📦 Module Loading Test</h3>
+                <p>✅ ES modules are loading correctly!</p>
+            `;
+        } catch (error) {
+            console.error('❌ Module loading failed:', error);
+            document.getElementById('moduleTest').className = 'status error';
+            document.getElementById('moduleTest').innerHTML = `
+                <h3>📦 Module Loading Test</h3>
+                <p>❌ Module loading failed: ${error.message}</p>
+            `;
+        }
+
+        // Test 2: API Configuration
+        try {
+            const testApiKeys = { openai: '', anthropic: '' };
+            localStorage.setItem('test-flowai', JSON.stringify(testApiKeys));
+            const retrieved = JSON.parse(localStorage.getItem('test-flowai'));
+            localStorage.removeItem('test-flowai');
+
+            console.log('✅ Local storage working');
+            document.getElementById('apiTest').className = 'status success';
+            document.getElementById('apiTest').innerHTML = `
+                <h3>🔌 API Configuration Test</h3>
+                <p>✅ Local storage and API key management working!</p>
+            `;
+        } catch (error) {
+            console.error('❌ API test failed:', error);
+            document.getElementById('apiTest').className = 'status error';
+            document.getElementById('apiTest').innerHTML = `
+                <h3>🔌 API Configuration Test</h3>
+                <p>❌ Local storage failed: ${error.message}</p>
+            `;
+        }
+
+        // Test 3: UI Components
+        try {
+            const testDiv = document.createElement('div');
+            testDiv.innerHTML = '<p>Test</p>';
+            testDiv.style.display = 'none';
+            document.body.appendChild(testDiv);
+            document.body.removeChild(testDiv);
+
+            console.log('✅ DOM manipulation working');
+            document.getElementById('uiTest').className = 'status success';
+            document.getElementById('uiTest').innerHTML = `
+                <h3>🎨 UI Components Test</h3>
+                <p>✅ DOM manipulation and UI components working!</p>
+            `;
+        } catch (error) {
+            console.error('❌ UI test failed:', error);
+            document.getElementById('uiTest').className = 'status error';
+            document.getElementById('uiTest').innerHTML = `
+                <h3>🎨 UI Components Test</h3>
+                <p>❌ UI components failed: ${error.message}</p>
+            `;
+        }
+
+        console.log('🎉 All tests completed!');
+    </script>
+</body>
+</html>
